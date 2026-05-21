@@ -8,6 +8,8 @@ import com.portfolio.usermanagement.entity.User;
 import com.portfolio.usermanagement.exception.DuplicateResourceException;
 import com.portfolio.usermanagement.repository.UserRepository;
 import com.portfolio.usermanagement.security.JwtService;
+import com.portfolio.usermanagement.websocket.NotificationEvent;
+import com.portfolio.usermanagement.websocket.NotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -26,6 +28,7 @@ public class AuthService {
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
     private final UserDetailsService userDetailsService;
+    private final NotificationService notificationService;
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
@@ -47,6 +50,12 @@ public class AuthService {
         User saved = userRepository.save(user);
         UserDetails userDetails = userDetailsService.loadUserByUsername(saved.getUserEmail());
         String token = jwtService.generateToken(userDetails);
+
+        // Broadcast new user notification to all connected WebSocket clients
+        notificationService.broadcast(NotificationEvent.userCreated(
+                saved.getUserId().toString(),
+                saved.getUserFirstname() + " " + saved.getUserSurname()
+        ));
 
         return AuthResponse.of(token, UserResponse.from(saved));
     }

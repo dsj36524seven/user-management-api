@@ -6,6 +6,8 @@ import com.portfolio.usermanagement.entity.User;
 import com.portfolio.usermanagement.exception.DuplicateResourceException;
 import com.portfolio.usermanagement.exception.UserNotFoundException;
 import com.portfolio.usermanagement.repository.UserRepository;
+import com.portfolio.usermanagement.websocket.NotificationEvent;
+import com.portfolio.usermanagement.websocket.NotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -19,6 +21,7 @@ import java.util.UUID;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     @Transactional(readOnly = true)
     public Page<UserResponse> getAllUsers(Pageable pageable) {
@@ -50,17 +53,18 @@ public class UserService {
             throw new DuplicateResourceException("Phone number already in use: " + request.getUserPhone());
         }
 
-        if (request.getUserFirstname() != null) {
-            user.setUserFirstname(request.getUserFirstname());
-        }
-        if (request.getUserSurname() != null) {
-            user.setUserSurname(request.getUserSurname());
-        }
-        if (request.getUserPhone() != null) {
-            user.setUserPhone(request.getUserPhone());
-        }
+        if (request.getUserFirstname() != null) user.setUserFirstname(request.getUserFirstname());
+        if (request.getUserSurname() != null)   user.setUserSurname(request.getUserSurname());
+        if (request.getUserPhone() != null)      user.setUserPhone(request.getUserPhone());
 
         User updated = userRepository.save(user);
+
+        // Broadcast update notification to all connected WebSocket clients
+        notificationService.broadcast(NotificationEvent.userUpdated(
+                updated.getUserId().toString(),
+                updated.getUserFirstname() + " " + updated.getUserSurname()
+        ));
+
         return UserResponse.from(updated);
     }
 
@@ -70,5 +74,8 @@ public class UserService {
             throw new UserNotFoundException("User not found with id: " + userId);
         }
         userRepository.deleteById(userId);
+
+        // Broadcast delete notification to all connected WebSocket clients
+        notificationService.broadcast(NotificationEvent.userDeleted(userId.toString()));
     }
 }
