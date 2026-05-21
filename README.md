@@ -2,6 +2,17 @@
 
 A production-grade RESTful API built with **Spring Boot 3** and **Java 17**, demonstrating real-world backend engineering patterns including JWT authentication, layered architecture, input validation, global error handling, and Docker deployment.
 
+> **Frontend:** The React + TypeScript UI for this API lives at [user-management-ui](https://github.com/dsj36524seven/user-management-ui)
+
+---
+
+## Branches
+
+| Branch | Description |
+|--------|-------------|
+| `master` | Production-ready REST API with JWT auth, full CRUD, role-based access |
+| `feature/websocket-notifications` | Extends the API with real-time notifications via WebSocket and STOMP — broadcasts `USER_CREATED`, `USER_UPDATED`, and `USER_DELETED` events to all connected clients |
+
 ---
 
 ## Tech Stack
@@ -45,7 +56,7 @@ A production-grade RESTful API built with **Spring Boot 3** and **Java 17**, dem
 
 ```bash
 # Clone the repo
-git clone https://github.com/YOUR_USERNAME/user-management-api.git
+git clone https://github.com/dsj36524seven/user-management-api.git
 cd user-management-api
 
 # Start the database and API
@@ -147,7 +158,8 @@ src/
 │   │   └── response/      # Outgoing response DTOs
 │   ├── security/          # JWT filter & service
 │   ├── exception/         # Custom exceptions & global handler
-│   └── config/            # Security & OpenAPI config
+│   ├── config/            # Security & OpenAPI config
+│   └── websocket/         # WebSocket config, events & service (feature branch)
 └── test/                  # Unit & integration tests
 ```
 
